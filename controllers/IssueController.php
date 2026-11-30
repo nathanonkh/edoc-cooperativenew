@@ -8,10 +8,16 @@ class IssueController extends Controller {
         $this->issueModel = new IssueModel($db);
     }
 
+    // ต้องตรงกับ buildIssueWhereClause() (helpers/functions.php)
     private function canViewIssue($user, $issue) {
-        return isHQ($user)
-            || $issue['office_name'] === $user['office_name']
-            || $issue['submitted_by'] == $user['id'];
+        if ($issue['submitted_by'] == $user['id']) {
+            return true;
+        }
+        if (isHQ($user)) {
+            return !empty($issue['handled_by_central'])
+                && in_array($issue['status'], issueCentralVisibleStatuses());
+        }
+        return $issue['office_name'] === $user['office_name'];
     }
 
     // ตัวแปรที่ view รายการ/partial ใช้ (ใช้ extract() ที่ผู้เรียก) เดิมเขียนซ้ำใน index() และ ajax_list()
@@ -125,7 +131,8 @@ class IssueController extends Controller {
         $issueId = $this->db->insertId();
         $this->issueModel->addLog($issueId, 'แจ้งปัญหา', $submittedBy);
 
-        $staffIds = array_unique(array_merge(
+        // เรื่องที่ยังไม่ส่งส่วนกลาง เจ้าหน้าที่ส่วนกลางมองไม่เห็น จึงไม่ส่งแจ้งเตือนให้ (กันลิงก์ที่เปิดไม่ได้)
+        $staffIds = ($coop['office_name'] === HQ_OFFICE) ? array() : array_unique(array_merge(
             Notification::getUsersByRoleOfficeOnly($this->db, 'admin', $coop['office_name']),
             Notification::getUsersByRoleOfficeOnly($this->db, 'inspector', $coop['office_name'])
         ));
@@ -199,7 +206,8 @@ class IssueController extends Controller {
         $issue  = $this->resubmitSimple('issues', 'issues', 'issue_id', 'issues', $this->issueModel);
         $issueId = intval($issue['id']);
 
-        $staffIds = array_unique(array_merge(
+        // เรื่องที่ส่งใหม่กลับเป็น pending (ล้างสถานะส่วนกลาง) ส่วนกลางมองไม่เห็น จึงไม่ส่งแจ้งเตือนให้
+        $staffIds = ($issue['office_name'] === HQ_OFFICE) ? array() : array_unique(array_merge(
             Notification::getUsersByRoleOfficeOnly($this->db, 'admin', $issue['office_name']),
             Notification::getUsersByRoleOfficeOnly($this->db, 'inspector', $issue['office_name'])
         ));

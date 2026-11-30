@@ -500,17 +500,29 @@ function canManageIssue($user) {
 // ผู้ที่มีสิทธิ์ตัดสินใจ/ดำเนินการกับเรื่องแจ้งปัญหา ณ ขั้นตอนที่ยังไม่ถึงส่วนกลาง
 function canHandleIssue($user, $issue) {
     if ($issue['submitted_by'] == $user['id']) return true;
-    return canManageIssue($user) && (isHQ($user) || $issue['office_name'] === $user['office_name']);
+    // ส่วนกลางไม่มีสิทธิ์ดำเนินการกับเรื่องที่ยังไม่ส่งต่อส่วนกลาง (มองไม่เห็นตาม buildIssueWhereClause)
+    // เรื่องที่ส่งส่วนกลางแล้วใช้โหมด 'hq_admin' / 'context' ใน IssueController::changeStatus
+    if (isHQ($user)) return false;
+    return canManageIssue($user) && $issue['office_name'] === $user['office_name'];
 }
 
-// สิทธิ์การมองเห็น: ส่วนกลาง (HQ) เห็นทั้งหมด, สำนักงานจังหวัดเห็นเฉพาะของตนเอง
+// สถานะที่ส่วนกลาง (HQ) มองเห็นได้เมื่อเรื่องถูกส่งต่อส่วนกลางแล้ว (handled_by_central = 1)
+// (ใช้ร่วมกับ buildIssueWhereClause และ IssueController::canViewIssue เพื่อให้กฎตรงกัน)
+function issueCentralVisibleStatuses() {
+    return array('sent_central', 'in_progress', 'completed', 'revision');
+}
+
+// สิทธิ์การมองเห็น:
+//   ส่วนกลาง (HQ ทุกบทบาท) เห็นเฉพาะเรื่องที่ส่งต่อส่วนกลางแล้ว (ส่งส่วนกลาง/กำลังดำเนินการ/สำเร็จ + ส่งกลับแก้ไขที่ส่วนกลางส่งกลับ)
+//   และเรื่องที่ตนเองเป็นผู้แจ้ง / สำนักงานจังหวัดเห็นเฉพาะของสำนักงานตนเองหรือที่ตนแจ้ง
 function buildIssueWhereClause($user) {
+    $uid = intval($user['id']);
     if (isHQ($user)) {
-        return '1=1';
+        $st = "'" . implode("','", issueCentralVisibleStatuses()) . "'";
+        return "((i.handled_by_central = 1 AND i.status IN ($st)) OR i.submitted_by = $uid)";
     }
     global $db;
     $offName = $db->escape($user['office_name']);
-    $uid     = intval($user['id']);
     return "(i.office_name = '$offName' OR i.submitted_by = $uid)";
 }
 
@@ -645,15 +657,16 @@ function canResubmitAfterReturn($module, $user, $row) {
         && returnActorAllowed($actors[$module], $user, $row);
 }
 
-// สิทธิ์การมองเห็น: ส่วนกลาง (HQ) เห็นทั้งหมด, สำนักงานอื่น (รวม admin) เห็นเฉพาะของสำนักงานตนเอง
-// (ฟีเจอร์นี้เป็นบริการ "ภายในสำนักงาน" จึงไม่ผูกกับผู้ยื่นคำขอเหมือน buildIssueWhereClause)
+// สิทธิ์การมองเห็น: ส่วนกลาง (HQ) เห็นทั้งหมด (ดูอย่างเดียว),
+// สำนักงานจังหวัด (ทุกบทบาท รวม admin) เห็นเฉพาะคำขอของสำนักงานตนเองที่ตนเป็น "ผู้ยื่น" หรือ "ผู้ขอใช้บริการ"
 function buildServiceWhereClause($user) {
     if (isHQ($user)) {
         return '1=1';
     }
     global $db;
     $offName = $db->escape($user['office_name']);
-    return "s.office_name = '$offName'";
+    $uid     = intval($user['id']);
+    return "(s.office_name = '$offName' AND (s.submitted_by = $uid OR s.requester_id = $uid))";
 }
 
 // รายชื่อสมาชิกในสำนักงานเดียวกัน ใช้เป็นตัวเลือกใน dropdown "ผู้ขอใช้บริการ"

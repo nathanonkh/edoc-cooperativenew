@@ -18,8 +18,13 @@ class InternalServiceController extends Controller {
         );
     }
 
+    // ต้องตรงกับ buildServiceWhereClause() (helpers/functions.php)
     private function canViewService($user, $service) {
-        return isHQ($user) || $service['office_name'] === $user['office_name'];
+        if (isHQ($user)) {
+            return true;
+        }
+        return $service['office_name'] === $user['office_name']
+            && ($service['submitted_by'] == $user['id'] || $service['requester_id'] == $user['id']);
     }
 
     // listFilters() + การแบ่งหน้า 10 รายการ (ใช้ร่วมกันใน index() และ ajax_list())
