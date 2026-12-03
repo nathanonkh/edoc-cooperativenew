@@ -89,10 +89,6 @@ $folderItems = array(
     array('href' => '?page=folder_requests',               'label' => 'รายการคำขอ',             'icon' => 'folder',  'active' => ($currentPage === 'folder_requests' && !in_array($currentAction, array('create', 'report', 'export_excel')))),
     array('href' => '?page=folder_requests&action=report', 'label' => 'รายงานขอสร้างโฟลเดอร์',   'icon' => 'chart', 'active' => ($currentPage === 'folder_requests' && in_array($currentAction, array('report', 'export_excel')))),
 );
-$faceItems = array(
-    array('href' => '?page=face_search', 'label' => 'ค้นหารูปด้วยใบหน้า', 'icon' => 'search', 'active' => ($currentPage === 'face_search' && !in_array($currentAction, array('browse')))),
-    array('href' => '?page=face_search&action=browse', 'label' => 'รูปทั้งหมด', 'icon' => 'cube', 'active' => ($currentPage === 'face_search' && $currentAction === 'browse')),
-);
 
 // ครุภัณฑ์ (QR Code ตรวจนับ)
 $assetItems = array();
@@ -145,7 +141,6 @@ $menu[] = array('label' => 'กำกับมาตรฐานการบั�
 $menu[] = array('label' => 'เทคโนโลยีสารสนเทศ', 'icon' => 'briefcase', 'sections' => array(
     array('label' => 'แจ้งปัญหา', 'items' => $issueItems),
     array('label' => 'บริการภายในสำนักงาน', 'items' => $serviceItems),
-    array('label' => 'ค้นหารูปด้วยใบหน้า', 'items' => $faceItems),
 ));
 $generalSections = array();
 // ครุภัณฑ์: เห็นเมนูได้เฉพาะ admin (Router ล็อกฝั่งเซิร์ฟเวอร์ด้วย)
@@ -180,7 +175,7 @@ $crumbSection = array(
     'dashboard' => 'หน้าหลัก', 'notifications' => 'หน้าหลัก',
     'documents' => 'กำกับมาตรฐานการบัญชี', 'reports' => 'กำกับมาตรฐานการบัญชี', 'unlock_requests' => 'กำกับมาตรฐานการบัญชี', 'folder_requests' => 'กำกับมาตรฐานการบัญชี',
     'issues' => 'เทคโนโลยีสารสนเทศ', 'issue_reports' => 'เทคโนโลยีสารสนเทศ',
-    'internal_services' => 'เทคโนโลยีสารสนเทศ', 'face_search' => 'เทคโนโลยีสารสนเทศ',
+    'internal_services' => 'เทคโนโลยีสารสนเทศ',
     'assets' => 'ทั่วไป', 'satisfaction' => 'ทั่วไป',
     'users' => 'ตั้งค่าระบบ', 'cooperatives' => 'ตั้งค่าระบบ', 'announcements' => 'ตั้งค่าระบบ',
 );
