@@ -136,7 +136,7 @@ $menu[] = array('label' => 'หน้าหลัก', 'icon' => 'home', 'flat' 
 $menu[] = array('label' => 'กำกับมาตรฐานการบัญชี', 'icon' => 'doc', 'sections' => array(
     array('label' => 'เอกสาร', 'items' => $docItems),
     array('label' => 'ปลดล็อคข้อมูล', 'items' => $unlockItems),
-    array('label' => 'ขอสร้างโฟลเดอร์', 'items' => $folderItems),
+    array('label' => 'ขอสร้างรายงาน', 'items' => $folderItems),
 ));
 $menu[] = array('label' => 'เทคโนโลยีสารสนเทศ', 'icon' => 'briefcase', 'sections' => array(
     array('label' => 'แจ้งปัญหา', 'items' => $issueItems),
