@@ -2,7 +2,7 @@
 
 <div class="breadcrumb-bar">
   <a href="?page=dashboard"><i class="fas fa-house"></i></a> <span>/</span>
-  <a href="?page=folder_requests">ขอสร้างโฟลเดอร์</a> <span>/</span>
+  <a href="?page=folder_requests">ขอสร้างรายงาน</a> <span>/</span>
   <span>ยื่นคำขอ</span>
 </div>
 
@@ -53,7 +53,7 @@
           </div>
           <div class="form-group" style="grid-column:span 2;">
             <label>รายละเอียด <span class="req">*</span></label>
-            <textarea name="detail" class="form-control" rows="5" required placeholder="อธิบายรายละเอียดคำขอสร้างโฟลเดอร์"></textarea>
+            <textarea name="detail" class="form-control" rows="5" required placeholder="อธิบายรายละเอียดคำขอสร้างรายงาน"></textarea>
           </div>
           <div class="form-group" style="grid-column:span 2;">
             <label>ไฟล์แนบ <small style="color:#999;font-weight:400;">(ถ้ามี)</small></label>
@@ -67,7 +67,7 @@
 
         <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid #eee;margin-top:10px;">
           <button type="submit" class="btn-action" id="submitBtn">
-            <i class="fas fa-paper-plane"></i> ส่งคำขอสร้างโฟลเดอร์
+            <i class="fas fa-paper-plane"></i> ส่งคำขอสร้างรายงาน
           </button>
           <a href="?page=folder_requests" class="btn-outline">ยกเลิก</a>
         </div>

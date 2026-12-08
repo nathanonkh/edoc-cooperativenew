@@ -10,7 +10,7 @@ $canComplete = canCompleteFolder($user, $request);
 
 <div class="breadcrumb-bar">
   <a href="?page=dashboard"><i class="fas fa-house"></i></a> <span>/</span>
-  <a href="?page=folder_requests">ขอสร้างโฟลเดอร์</a> <span>/</span>
+  <a href="?page=folder_requests">ขอสร้างรายงาน</a> <span>/</span>
   <span><?php echo e($request['ticket_code']); ?></span>
 </div>
 

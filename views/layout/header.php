@@ -87,7 +87,7 @@ $unlockItems = array(
 $folderItems = array(
     array('href' => '?page=folder_requests&action=create', 'label' => 'ยื่นคำขอ',               'icon' => 'plus',  'active' => ($currentPage === 'folder_requests' && $currentAction === 'create')),
     array('href' => '?page=folder_requests',               'label' => 'รายการคำขอ',             'icon' => 'folder',  'active' => ($currentPage === 'folder_requests' && !in_array($currentAction, array('create', 'report', 'export_excel')))),
-    array('href' => '?page=folder_requests&action=report', 'label' => 'รายงานขอสร้างโฟลเดอร์',   'icon' => 'chart', 'active' => ($currentPage === 'folder_requests' && in_array($currentAction, array('report', 'export_excel')))),
+    array('href' => '?page=folder_requests&action=report', 'label' => 'รายงานขอสร้างรายงาน',   'icon' => 'chart', 'active' => ($currentPage === 'folder_requests' && in_array($currentAction, array('report', 'export_excel')))),
 );
 
 // ครุภัณฑ์ (QR Code ตรวจนับ)

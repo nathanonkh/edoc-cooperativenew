@@ -1,5 +1,5 @@
 <?php
-// Partial: การ์ดสรุปตามสถานะ + ตารางรายละเอียด + pagination (รายงานขอสร้างโฟลเดอร์)
+// Partial: การ์ดสรุปตามสถานะ + ตารางรายละเอียด + pagination (รายงานขอสร้างรายงาน)
 $__scConfig = array(
   'pending'   => array('label'=>'รอตรวจสอบ', 'icon'=>'fas fa-clock',        'color'=>'#e65100'),
   'completed' => array('label'=>'เสร็จสิ้น',  'icon'=>'fas fa-circle-check', 'color'=>'#2e7d32'),

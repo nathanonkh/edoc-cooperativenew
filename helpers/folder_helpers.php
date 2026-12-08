@@ -1,5 +1,5 @@
 <?php
-// ขอสร้างโฟลเดอร์ (folder_requests) helper functions
+// ขอสร้างรายงาน (folder_requests) helper functions
 // ไฟล์ใหม่: ต้อง require_once หลัง helpers/functions.php (ใช้ isHQ, adminCanAccessOffice, userHasRole)
 
 if (!function_exists('folderStatusLabel')) {

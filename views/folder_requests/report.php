@@ -5,10 +5,10 @@ $canPickOffice = isHQ($rUser);
 $officeOptions = getOfficeOptions();
 ?>
 
-<div class="breadcrumb-bar"><i class="fas fa-chart-bar"></i> รายงานขอสร้างโฟลเดอร์</div>
+<div class="breadcrumb-bar"><i class="fas fa-chart-bar"></i> รายงานขอสร้างรายงาน</div>
 
 <div class="info-card">
-  <strong style="color:#1f4625;">รายงานขอสร้างโฟลเดอร์</strong> — สรุปสถิติคำขอสร้างโฟลเดอร์ตามสถานะ
+  <strong style="color:#1f4625;">รายงานขอสร้างรายงาน</strong> — สรุปสถิติคำขอสร้างรายงานตามสถานะ
 </div>
 
 <form id="filterForm">

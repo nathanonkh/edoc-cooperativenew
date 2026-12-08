@@ -1,8 +1,8 @@
-<div class="breadcrumb-bar"><i class="fas fa-folder-plus"></i> รายการคำขอสร้างโฟลเดอร์</div>
+<div class="breadcrumb-bar"><i class="fas fa-folder-plus"></i> รายการคำขอสร้างรายงาน</div>
 
 <div class="section-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:0;">
   <div>
-    <div style="font-weight:700;color:#1f4625;">รายการคำขอสร้างโฟลเดอร์</div>
+    <div style="font-weight:700;color:#1f4625;">รายการคำขอสร้างรายงาน</div>
     <div style="font-size:13px;color:#666;">ทั้งหมด <span id="folderTotalCount"><?php echo $totalItems; ?></span> รายการ</div>
   </div>
   <a href="?page=folder_requests&action=create" class="btn-action"><i class="fas fa-plus"></i> ยื่นคำขอ</a>

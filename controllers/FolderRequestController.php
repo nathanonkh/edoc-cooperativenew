@@ -1,5 +1,5 @@
 <?php
-// ขอสร้างโฟลเดอร์: ยื่นคำขอ / รายการคำขอ / รายงาน
+// ขอสร้างรายงาน: ยื่นคำขอ / รายการคำขอ / รายงาน
 // สถานะ: pending (รอตรวจสอบ) -> completed (เสร็จสิ้น) โดย admin หรือผู้ดำเนินการ (operator) ตาม canCompleteFolder()
 class FolderRequestController extends Controller {
 
@@ -20,7 +20,7 @@ class FolderRequestController extends Controller {
         $filters = $this->standardListFilters();
         extract($this->listData($user, $filters));
 
-        $pageTitle = 'รายการคำขอสร้างโฟลเดอร์';
+        $pageTitle = 'รายการคำขอสร้างรายงาน';
         $this->render('folder_requests/index', get_defined_vars());
     }
 
@@ -41,7 +41,7 @@ class FolderRequestController extends Controller {
         $user          = Auth::currentUser();
         // ผู้สอบบัญชี: เฉพาะสมาชิกที่ใช้งานอยู่ในสำนักงานของผู้ล็อกอิน
         $officeMembers = getOfficeMembersOptions($this->db, $user['office_name']);
-        $pageTitle     = 'ยื่นคำขอสร้างโฟลเดอร์';
+        $pageTitle     = 'ยื่นคำขอสร้างรายงาน';
         $this->render('folder_requests/create', get_defined_vars());
     }
 
@@ -144,7 +144,7 @@ class FolderRequestController extends Controller {
         }
 
         $folderId = $this->db->insertId();
-        $this->folderModel->addLog($folderId, 'ยื่นคำขอสร้างโฟลเดอร์', $submittedBy);
+        $this->folderModel->addLog($folderId, 'ยื่นคำขอสร้างรายงาน', $submittedBy);
 
         // แจ้งผู้ที่กดเสร็จสิ้นได้: ผู้ดำเนินการ (operator) และ admin ของสำนักงานนั้น + ส่วนกลาง
         $staffIds = array_unique(array_merge(
@@ -153,10 +153,10 @@ class FolderRequestController extends Controller {
         ));
         $staffIds = array_values(array_diff($staffIds, array($submittedBy)));
         Notification::createForMultiple($this->db, $staffIds, $folderId, 'folder', 'status_changed',
-            'มีคำขอสร้างโฟลเดอร์ใหม่',
+            'มีคำขอสร้างรายงานใหม่',
             'คำขอ ' . $ticketCode . ' ของ ' . $coop['name'] . ' รอตรวจสอบ');
 
-        redirectWithFlash(APP_URL . '/?page=folder_requests', 'success', 'ยื่นคำขอสร้างโฟลเดอร์สำเร็จ รหัส: ' . $ticketCode);
+        redirectWithFlash(APP_URL . '/?page=folder_requests', 'success', 'ยื่นคำขอสร้างรายงานสำเร็จ รหัส: ' . $ticketCode);
     }
 
     public function detail() {
@@ -164,7 +164,7 @@ class FolderRequestController extends Controller {
         $id      = isset($_GET['id']) ? intval($_GET['id']) : 0;
         $request = $this->folderModel->getById($id);
         if (!$request) {
-            redirectWithFlash(APP_URL . '/?page=folder_requests', 'error', 'ไม่พบคำขอสร้างโฟลเดอร์นี้');
+            redirectWithFlash(APP_URL . '/?page=folder_requests', 'error', 'ไม่พบคำขอสร้างรายงานนี้');
         }
         if (!canViewFolder(Auth::currentUser(), $request)) {
             redirectWithFlash(APP_URL . '/?page=folder_requests', 'error', 'คุณไม่มีสิทธิ์ดูรายการนี้');
@@ -223,7 +223,7 @@ class FolderRequestController extends Controller {
         $notifyIds = array_unique(array(intval($row['submitted_by']), intval($row['auditor_id'])));
         $notifyIds = array_values(array_diff($notifyIds, array($userId)));
         Notification::createForMultiple($this->db, $notifyIds, $id, 'folder', 'completed',
-            'คำขอสร้างโฟลเดอร์เสร็จสิ้น',
+            'คำขอสร้างรายงานเสร็จสิ้น',
             'คำขอ ' . $row['ticket_code'] . ' ของ ' . $row['cooperative_name'] . ' ดำเนินการเสร็จสิ้นแล้ว');
 
         redirectWithFlash($back, 'success', 'อัปเดตสถานะสำเร็จ');
@@ -256,7 +256,7 @@ class FolderRequestController extends Controller {
         $filters = $this->reportFilters();
         extract($this->reportData($user, $filters));
 
-        $pageTitle = 'รายงานขอสร้างโฟลเดอร์';
+        $pageTitle = 'รายงานขอสร้างรายงาน';
         $this->render('folder_requests/report', get_defined_vars());
     }
 
@@ -308,7 +308,7 @@ class FolderRequestController extends Controller {
         if ($filters['office_name'] !== '') $subtitleParts[] = $filters['office_name'];
 
         ExcelExport::export(
-            'รายงานขอสร้างโฟลเดอร์',
+            'รายงานขอสร้างรายงาน',
             $headers,
             $rows,
             $user['fullname'],

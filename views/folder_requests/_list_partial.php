@@ -1,5 +1,5 @@
 <?php
-// Partial: ตารางคำขอสร้างโฟลเดอร์ + pagination
+// Partial: ตารางคำขอสร้างรายงาน + pagination
 // ตัวแปรที่ต้องมี: $requests, $totalItems, $totalPages, $currentPageNum, $filters
 ?>
 <div class="section-title" id="folderListCard">
@@ -43,7 +43,7 @@
         </tr>
         <?php endforeach; ?>
         <?php if (empty($requests)): ?>
-        <?php emptyRowHtml(10, 'ไม่พบรายการคำขอสร้างโฟลเดอร์'); ?>
+        <?php emptyRowHtml(10, 'ไม่พบรายการคำขอสร้างรายงาน'); ?>
         <?php endif; ?>
       </tbody>
     </table>
