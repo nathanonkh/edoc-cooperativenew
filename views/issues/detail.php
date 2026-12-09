@@ -1,0 +1,181 @@
+<?php
+include 'views/partials/info.php';
+$user = Auth::currentUser();
+$st = array(
+    'header' => issueStatusHeaderClass($issue['status']),
+    'icon'   => issueStatusIcon($issue['status']),
+);
+$canHandle = canHandleIssue($user, $issue);
+$isCentralHandling = !empty($issue['handled_by_central']);
+$canComplete = $isCentralHandling ? (userHasRole($user, 'admin') && isHQ($user)) : $canHandle;
+$returnActor = matchReturnRule('issues', $user, $issue);
+?>
+
+<div class="breadcrumb-bar">
+  <a href="?page=dashboard"><i class="fas fa-house"></i></a> <span>/</span>
+  <a href="?page=issues">แจ้งปัญหาการใช้งาน</a> <span>/</span>
+  <span><?php echo e($issue['ticket_code']); ?></span>
+</div>
+
+<div class="detail-head">
+  <div class="detail-head-icon" style="<?php echo $st['header']; ?>"><i class="<?php echo $st['icon']; ?>"></i></div>
+  <div>
+    <div class="detail-head-title"><?php echo e($issue['ticket_code']); ?></div>
+    <div class="detail-head-sub">
+      <?php echo e($issue['title']); ?>
+      <?php echo uiBadge(issueStatusLabel($issue['status'], !empty($issue['handled_by_central'])), issueStatusBadgeClass($issue['status'])); ?>
+    </div>
+  </div>
+</div>
+
+<div class="form-grid-2" style="grid-template-columns:2fr 1fr;align-items:start;">
+
+  <div>
+    <div class="section-title"><i class="fas fa-circle-info"></i> ข้อมูลการแจ้งปัญหา</div>
+    <div class="section-box section-box-top">
+      <div class="info-grid">
+        <?php
+        echo infoItem('fas fa-hashtag', 'เลขที่แจ้ง', '<code class="tag">' . e($issue['ticket_code']) . '</code>');
+        echo infoItem('fas fa-clock', 'วันที่แจ้ง', e(thaiDate($issue['created_at'])));
+        echo infoItem('fas fa-user', 'ผู้แจ้ง', e($issue['submitter_name']));
+        echo infoItem('fas fa-building', 'ชื่อสหกรณ์', e($issue['cooperative_name']), 2);
+        echo infoItem('fas fa-tag', 'ประเภทสหกรณ์', e($issue['cooperative_type_name']));
+        echo infoItem('fas fa-landmark', 'สำนักงาน', e($issue['office_name']));
+        echo infoItem('fas fa-circle-exclamation', 'ประเภทปัญหา', e(issueTypeLabel($issue['issue_type'])));
+        echo infoItem('fas fa-laptop-code', 'โปรแกรม', e(programLabel($issue['program_name'])));
+        ?>
+      </div>
+    </div>
+
+    <div class="section-title"><i class="fas fa-align-left"></i> รายละเอียดปัญหา</div>
+    <div class="section-box section-box-top">
+      <p style="margin:0;white-space:pre-line;"><?php echo e($issue['detail']); ?></p>
+    </div>
+
+    <?php if (!empty($issue['attachment'])): ?>
+    <div class="section-title"><i class="fas fa-paperclip"></i> ไฟล์แนบ</div>
+    <div class="section-box section-box-top" style="padding:0;">
+<?php $__attUrl = '?page=issues&action=view_attachment&id=' . $issue['id']; $__attName = $issue['attachment_name']; include 'views/partials/attachment_row.php'; ?>
+    </div>
+    <?php endif; ?>
+
+    <div class="section-title">
+      <span><i class="fas fa-clock-rotate-left"></i> ประวัติการดำเนินการ</span>
+      <?php if (!empty($logs)): ?><span class="badge-pill badge-slate"><?php echo count($logs); ?> รายการ</span><?php endif; ?>
+    </div>
+    <?php include 'views/partials/log_list.php'; ?>
+
+  </div>
+
+  <!-- ขวา: Action panel -->
+  <div>
+
+    <div class="section-box" style="margin-top:0;padding:0;overflow:hidden;">
+      <div style="<?php echo $st['header']; ?>color:#fff;padding:10px 14px;font-weight:600;font-size:13px;">
+        <i class="<?php echo $st['icon']; ?>"></i> สถานะปัจจุบัน
+      </div>
+      <div style="padding:16px;text-align:center;">
+        <div style="font-weight:700;font-size:16px;"><?php echo issueStatusLabel($issue['status'], !empty($issue['handled_by_central'])); ?></div>
+        <?php if ($issue['updated_at']): ?>
+        <div style="color:#888;font-size:12px;margin-top:4px;">อัปเดตล่าสุด: <?php echo thaiDate($issue['updated_at']); ?></div>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <?php if ($canHandle && $issue['status'] === 'pending'): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#0277bd;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-gears"></i> รับเรื่องดำเนินการ</div>
+      <div style="padding:14px;">
+        <p style="color:#888;font-size:13px;margin-bottom:10px;">
+          <?php echo $issue['submitted_by'] == $user['id'] ? 'เลือกวิธีดำเนินการกับเรื่องที่คุณแจ้ง' : 'เลือกวิธีดำเนินการกับเรื่องนี้'; ?>
+        </p>
+        <form method="POST" action="?page=issues&action=start" style="margin-bottom:8px;">
+          <input type="hidden" name="csrf_token" value="<?php echo Session::getCsrf(); ?>">
+          <input type="hidden" name="issue_id" value="<?php echo $issue['id']; ?>">
+          <button type="submit" class="btn-action" style="width:100%;justify-content:center;">
+            <i class="fas fa-play"></i> ดำเนินการเอง
+          </button>
+        </form>
+        <form method="POST" action="?page=issues&action=escalate">
+          <input type="hidden" name="csrf_token" value="<?php echo Session::getCsrf(); ?>">
+          <input type="hidden" name="issue_id" value="<?php echo $issue['id']; ?>">
+          <button type="submit" class="btn-purple-btn" style="width:100%;justify-content:center;">
+            <i class="fas fa-paper-plane"></i> ส่งต่อส่วนกลาง
+          </button>
+        </form>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if (userHasRole($user, 'admin') && isHQ($user) && $issue['status'] === 'sent_central'): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#7b1fa2;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-inbox"></i> ส่วนกลาง</div>
+      <div style="padding:14px;">
+        <p style="color:#888;font-size:13px;margin-bottom:10px;">เรื่องนี้ถูกส่งมาให้ส่วนกลางดำเนินการ</p>
+        <form method="POST" action="?page=issues&action=accept_central">
+          <input type="hidden" name="csrf_token" value="<?php echo Session::getCsrf(); ?>">
+          <input type="hidden" name="issue_id" value="<?php echo $issue['id']; ?>">
+          <button type="submit" class="btn-purple-btn" style="width:100%;justify-content:center;">
+            <i class="fas fa-check"></i> รับเรื่องดำเนินการ
+          </button>
+        </form>
+      </div>
+    </div>
+    <?php elseif ($issue['status'] === 'sent_central'): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#7b1fa2;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-paper-plane"></i> ส่งส่วนกลางแล้ว</div>
+      <div style="padding:16px;text-align:center;font-size:13px;color:#888;">
+        รอส่วนกลางรับเรื่องดำเนินการ
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($issue['status'] === 'in_progress' && $canComplete): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#2e7d32;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-check-double"></i> ดำเนินการเสร็จสิ้น</div>
+      <div style="padding:14px;">
+        <form method="POST" action="?page=issues&action=complete">
+          <input type="hidden" name="csrf_token" value="<?php echo Session::getCsrf(); ?>">
+          <input type="hidden" name="issue_id" value="<?php echo $issue['id']; ?>">
+          <div class="form-group">
+            <label>บันทึกผลการดำเนินการ</label>
+            <textarea name="note" class="form-control" rows="3" placeholder="สรุปวิธีแก้ไข / ผลลัพธ์"></textarea>
+          </div>
+          <button type="submit" class="btn-action" style="width:100%;justify-content:center;">
+            <i class="fas fa-check"></i> เสร็จสิ้น
+          </button>
+        </form>
+      </div>
+    </div>
+    <?php elseif ($issue['status'] === 'in_progress'): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#0277bd;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-gears"></i> กำลังดำเนินการ</div>
+      <div style="padding:16px;text-align:center;font-size:13px;color:#888;">
+        <?php echo $isCentralHandling ? 'ส่วนกลางเป็นผู้รับเรื่องนี้ไปดำเนินการ รอส่วนกลางบันทึกผลและปิดเรื่อง' : 'สำนักงานกำลังดำเนินการเรื่องนี้อยู่ รอบันทึกผลและปิดเรื่อง'; ?>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($issue['status'] === 'completed'): ?>
+    <div class="section-box" style="padding:0;overflow:hidden;">
+      <div style="background:#2e7d32;color:#fff;padding:10px 14px;font-weight:600;font-size:13px;"><i class="fas fa-circle-check"></i> ดำเนินการสำเร็จ</div>
+      <div style="padding:26px 14px;text-align:center;">
+        <i class="fas fa-circle-check" style="color:#2e7d32;font-size:36px;"></i>
+        <p style="margin-top:8px;font-weight:700;color:#2e7d32;">ปัญหานี้ดำเนินการสำเร็จแล้ว</p>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php $panelModule = 'issues'; $panelRow = $issue; include 'views/partials/return_panels.php'; ?>
+
+    <a href="?page=issues" class="btn-outline" style="width:100%;justify-content:center;">
+      <i class="fas fa-arrow-left"></i> กลับรายการแจ้งปัญหา
+    </a>
+
+  </div>
+
+</div>
+
+<?php if ($returnActor !== ''): ?>
+<?php $returnModule = 'issues'; $returnIdKey = 'issue_id'; $returnId = $issue['id']; include 'views/partials/return_modal.php'; ?>
+<?php endif; ?>
